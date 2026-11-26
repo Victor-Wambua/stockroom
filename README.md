@@ -112,7 +112,7 @@ The 7 end-to-end tests run in Chromium with a Pixel 7 profile:
 - **Offline:** the SW scope, manifest and icons under `/stockroom/`, then `context.setOffline(true)`, reload and use the app.
 - **Reduced motion** (2 tests) and a **BarcodeDetector** test that decodes 12 of the app's rendered labels with the browser's own decoder (skipped where the browser lacks it; it ran in the local Chromium).
 
-Set `E2E_BASE_URL=https://victor-wambua.github.io/stockroom/` to run the same suite against the deployed site.
+Set `E2E_BASE_URL=https://victor-wambua.github.io/stockroom/` to run the same suite against the deployed site. I ran it that way after deploying: 7 passed, including the offline reload on the live URL.
 
 ## Project layout
 
