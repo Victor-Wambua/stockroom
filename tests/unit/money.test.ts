@@ -1,6 +1,12 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { centsToDecimal, formatBps, formatCents, parseCents } from '../../src/lib/money';
+import {
+  centsToDecimal,
+  formatBps,
+  formatCents,
+  formatSigned,
+  parseCents,
+} from '../../src/lib/money';
 
 describe('parseCents', () => {
   it.each([
@@ -35,6 +41,8 @@ describe('formatting', () => {
     expect(formatCents(-5)).toBe('KES -0.05');
     expect(formatCents(0, 'USD')).toBe('USD 0.00');
     expect(centsToDecimal(-1250)).toBe('-12.50');
+    expect(formatSigned(-125050)).toBe('\u2212KES 1,250.50');
+    expect(formatSigned(5, 'USD')).toBe('USD 0.05');
   });
   it('formats basis points', () => {
     expect(formatBps(-425)).toBe('-4.25%');

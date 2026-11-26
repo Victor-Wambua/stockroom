@@ -183,3 +183,24 @@ describe('variance maths in integer cents', () => {
     );
   });
 });
+
+describe('recount queue', () => {
+  it('ranks by the first count so recounted items stay in the queue', async () => {
+    const { recountQueue } = await import('../../src/core/recount');
+    const d = def([
+      item('A', { expectedQty: 10, unitCostCents: 1000 }),
+      item('B', { expectedQty: 10, unitCostCents: 100 }),
+      item('C', { expectedQty: 10 }),
+    ]);
+    const events = [
+      count({ wall: 1, sku: 'A', op: 'set', qty: 2 }),
+      count({ wall: 2, sku: 'B', op: 'set', qty: 5 }),
+      count({ wall: 3, sku: 'C', op: 'set', qty: 10 }),
+      count({ wall: 4, sku: 'A', round: 2, loc: '*', op: 'set', qty: 10 }), // recount found the stock
+    ];
+    const v = deriveView(d, events);
+    expect(buildVariance(v, T).rows.find((r) => r.sku === 'A')!.flagged).toBe(false);
+    expect(recountQueue(v, T, 10).map((r) => r.sku)).toEqual(['A', 'B']);
+    expect(recountQueue(v, T, 1).map((r) => r.sku)).toEqual(['A']);
+  });
+});
