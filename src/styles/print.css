@@ -65,6 +65,9 @@
   .ptable th {
     border-bottom: 2px solid #000;
   }
+  .ptable td:nth-child(n + 4) {
+    white-space: nowrap;
+  }
   .ptable tr {
     break-inside: avoid;
   }
