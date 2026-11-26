@@ -1,0 +1,43 @@
+{
+  "name": "stockroom",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline-first stock-taking PWA with mergeable multi-device counts and a variance report.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 4250 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "build:pages": "VITE_BASE=/stockroom/ npm run build",
+    "preview": "vite preview --port 4251 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "npm run lint && npm run typecheck && npm test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "preact": "^11.2.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "fake-indexeddb": "^6.2.8",
+    "fast-check": "^4.11.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}
