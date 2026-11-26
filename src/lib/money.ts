@@ -62,3 +62,8 @@ export function formatBps(bps: number | null): string {
   const abs = Math.abs(bps);
   return `${sign}${Math.trunc(abs / 100)}.${String(abs % 100).padStart(2, '0')}%`;
 }
+
+/** For display: a true minus sign in front of the currency, "−KES 1,250.50". */
+export function formatSigned(cents: number, currency = 'KES'): string {
+  return cents < 0 ? `\u2212${formatCents(-cents, currency)}` : formatCents(cents, currency);
+}
