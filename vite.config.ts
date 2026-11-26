@@ -35,7 +35,7 @@ function precacheManifest(): Plugin {
       const version = hash.digest('hex').slice(0, 12);
       const swPath = join(outDir, 'sw.js');
       const sw = readFileSync(swPath, 'utf8')
-        .replace('__VERSION__', version)
+        .replace("'__VERSION__'", `'${version}'`)
         .replace('"__PRECACHE__"', JSON.stringify(['./', ...list]));
       writeFileSync(swPath, sw);
     },

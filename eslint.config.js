@@ -4,7 +4,16 @@ import globals from 'globals';
 import prettier from 'eslint-config-prettier';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'playwright-report', 'test-results', 'public/sw.js'] },
+  {
+    ignores: [
+      'tools-local',
+      'dist',
+      'node_modules',
+      'playwright-report',
+      'test-results',
+      'public/sw.js',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   prettier,

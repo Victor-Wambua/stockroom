@@ -1,0 +1,84 @@
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 10pt;
+  }
+  .app-header,
+  .tabbar,
+  .skip,
+  .no-print,
+  .banner {
+    display: none !important;
+  }
+  main.with-nav {
+    padding: 0;
+  }
+  .screen {
+    max-width: none;
+    padding: 0;
+  }
+  .print-only {
+    display: block;
+  }
+  table.print-only {
+    display: table;
+  }
+  .print-head h1 {
+    font-size: 16pt;
+    margin-bottom: 4pt;
+  }
+  .summary {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6pt;
+    margin-bottom: 10pt;
+  }
+  .tile {
+    border: 1px solid #000;
+    border-radius: 0;
+    padding: 4pt 6pt;
+    background: #fff;
+  }
+  .tile-num {
+    font-size: 12pt;
+    color: #000 !important;
+  }
+  .tile-label,
+  .tile-sub {
+    color: #000;
+    font-size: 8pt;
+  }
+  .ptable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+  }
+  .ptable th,
+  .ptable td {
+    border-bottom: 1px solid #999;
+    padding: 2pt 4pt;
+    text-align: left;
+  }
+  .ptable th {
+    border-bottom: 2px solid #000;
+  }
+  .ptable tr {
+    break-inside: avoid;
+  }
+  .ptable tr.flag td {
+    font-weight: 700;
+  }
+  .ptable thead {
+    display: table-header-group;
+  }
+  .label-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6mm;
+  }
+  .label {
+    border: 1px solid #000;
+  }
+}

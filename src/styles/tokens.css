@@ -1,0 +1,110 @@
+/* Design tokens. Navy and amber from the brand; everything else is neutral and high-contrast
+   so it stays readable under shop-floor lighting. */
+:root {
+  color-scheme: light;
+  --navy: #14213d;
+  --amber: #fca311;
+
+  --bg: #f3f4f7;
+  --surface: #ffffff;
+  --surface-2: #e9ecf2;
+  --text: #0b1220;
+  --muted: #475066;
+  --border: #b9c0cf;
+  --border-strong: #6b7488;
+
+  --btn-bg: #14213d;
+  --btn-fg: #ffffff;
+  --accent: #fca311;
+  --on-accent: #14213d;
+  --link: #0b4fd6;
+  --focus: #0b5fff;
+
+  --ok: #0a6b35;
+  --ok-bg: #d8f3e3;
+  --bad: #b3261e;
+  --bad-bg: #fde3e0;
+  --danger: #b3261e;
+  --on-danger: #ffffff;
+  --warn: #7a4d00;
+  --warn-bg: #ffecc2;
+  --info-bg: #e1e8fb;
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgb(11 18 32 / 12%), 0 4px 14px rgb(11 18 32 / 8%);
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 1.875rem;
+  --fs-3xl: 2.5rem;
+  --fs-huge: 4rem;
+
+  --tap: 48px;
+  --header-h: 56px;
+  --nav-h: 64px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #0a111f;
+    --surface: #131d33;
+    --surface-2: #1c2a47;
+    --text: #f3f5f9;
+    --muted: #b0bad0;
+    --border: #3a4a6b;
+    --border-strong: #8a97b3;
+    --btn-bg: #fca311;
+    --btn-fg: #14213d;
+    --link: #8db4ff;
+    --focus: #8db4ff;
+    --ok: #5ee08f;
+    --ok-bg: #0f3a24;
+    --bad: #ff8d84;
+    --bad-bg: #4a1714;
+    --danger: #ff8d84;
+    --on-danger: #2b0805;
+    --warn: #ffcf70;
+    --warn-bg: #43310a;
+    --info-bg: #1a2a52;
+    --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 14px rgb(0 0 0 / 30%);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0a111f;
+  --surface: #131d33;
+  --surface-2: #1c2a47;
+  --text: #f3f5f9;
+  --muted: #b0bad0;
+  --border: #3a4a6b;
+  --border-strong: #8a97b3;
+  --btn-bg: #fca311;
+  --btn-fg: #14213d;
+  --link: #8db4ff;
+  --focus: #8db4ff;
+  --ok: #5ee08f;
+  --ok-bg: #0f3a24;
+  --bad: #ff8d84;
+  --bad-bg: #4a1714;
+  --danger: #ff8d84;
+  --on-danger: #2b0805;
+  --warn: #ffcf70;
+  --warn-bg: #43310a;
+  --info-bg: #1a2a52;
+  --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 14px rgb(0 0 0 / 30%);
+}

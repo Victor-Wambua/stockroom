@@ -8,14 +8,15 @@
   "scripts": {
     "dev": "vite --port 4250 --strictPort",
     "build": "tsc --noEmit && vite build",
-    "build:pages": "VITE_BASE=/stockroom/ npm run build",
-    "preview": "vite preview --port 4251 --strictPort",
+    "build:pages": "tsc --noEmit && vite build --base=/stockroom/",
+    "preview": "vite preview --base=/stockroom/ --port 4251 --strictPort",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "check": "npm run lint && npm run typecheck && npm test",
+    "preview:root": "vite preview --port 4251 --strictPort"
   },
   "engines": {
     "node": ">=22"
