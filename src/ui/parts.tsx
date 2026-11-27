@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ComponentChildren } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { href } from '../app/router';
 import { Icon, type IconName } from './Icon';
 
@@ -89,8 +89,14 @@ export function Dialog({
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
+    // The dialog element is removed before this cleanup runs, so the browser cannot return focus
+    // on its own. Remember the opener and put focus back there when the dialog goes away.
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (d && !d.open) d.showModal();
-    return () => d?.close();
+    return () => {
+      d?.close();
+      if (opener?.isConnected) opener.focus();
+    };
   }, []);
   return (
     <dialog
@@ -134,6 +140,48 @@ export function Empty({
       {children && <p>{children}</p>}
     </div>
   );
+}
+
+let firstPage = true;
+
+/**
+ * Per-view page title and focus. On a route change the screen's h1 takes focus, so keyboard and
+ * screen-reader users start at the top of the new view instead of wherever the old focus sat.
+ * The first view after loading the app keeps the browser's own focus, and the Count screen keeps
+ * the scan field (see `keepFocus`).
+ */
+export function usePage(title: string, opts: { keepFocus?: boolean } = {}): void {
+  useEffect(() => {
+    document.title =
+      title === 'Stockroom' ? 'Stockroom: offline stock-taking' : `${title} | Stockroom`;
+  }, [title]);
+  useEffect(() => {
+    if (firstPage) {
+      firstPage = false;
+      return;
+    }
+    if (opts.keepFocus) return;
+    const h1 = [...document.querySelectorAll<HTMLElement>('main h1')].find(
+      (h) => !h.closest('.print-only'),
+    );
+    if (h1) {
+      h1.tabIndex = -1;
+      h1.focus({ preventScroll: true });
+    }
+  }, []);
+}
+
+/** True while the media query matches. Used where the phone and wide layouts need different markup. */
+export function useMedia(query: string): boolean {
+  const [match, setMatch] = useState(() => matchMedia(query).matches);
+  useEffect(() => {
+    const mq = matchMedia(query);
+    const on = () => setMatch(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, [query]);
+  return match;
 }
 
 export function BackLink({ to, children }: { to: string; children: ComponentChildren }) {

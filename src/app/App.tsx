@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Logo } from '../ui/Logo';
 import { Icon, type IconName } from '../ui/Icon';
-import { Empty, sessionHref } from '../ui/parts';
+import { sessionHref, usePage } from '../ui/parts';
 import { Count } from '../screens/Count';
 import { Dashboard } from '../screens/Dashboard';
 import { Home } from '../screens/Home';
@@ -46,7 +46,23 @@ export function App({ store }: { store: Store }) {
 
   return (
     <div class="shell">
-      <a class="skip" href="#main">
+      {/* The app routes on the URL hash, so a plain #main link would navigate to the home screen. */}
+      <a
+        class="skip"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          // Land on the view's heading: the section nav comes first in the page, so focusing
+          // the heading is what actually skips it.
+          const h1 = [...document.querySelectorAll<HTMLElement>('main h1')].find(
+            (h) => !h.closest('.print-only'),
+          );
+          if (h1) {
+            h1.tabIndex = -1;
+            h1.focus();
+          } else document.getElementById('main')?.focus();
+        }}
+      >
         Skip to content
       </a>
       <header class="app-header">
@@ -55,7 +71,7 @@ export function App({ store }: { store: Store }) {
           <span>Stockroom</span>
         </a>
         <div class="header-end">
-          {!online && <span class="badge badge-warn">Offline</span>}
+          {!online && <span class="offline-tag">Offline</span>}
           {inSession && store.active && <span class="session-chip">{store.active.def.name}</span>}
           <a class="icon-btn" href={href('settings')} aria-label="Settings">
             <Icon name="settings" />
@@ -82,6 +98,19 @@ export function App({ store }: { store: Store }) {
   );
 }
 
+function NotFound() {
+  usePage('Stock-take not found');
+  return (
+    <div class="screen narrow">
+      <h1>Stock-take not found</h1>
+      <p>
+        It may have been deleted from this device, or the link is from another phone.{' '}
+        <a href={href()}>Back to all stock-takes</a>
+      </p>
+    </div>
+  );
+}
+
 const TABS: { key: string; label: string; icon: IconName }[] = [
   { key: '', label: 'Overview', icon: 'home' },
   { key: 'count', label: 'Count', icon: 'scan' },
@@ -104,11 +133,7 @@ function SessionShell({ store, id, route }: { store: Store; id: string; route: R
   }, [store, id]);
 
   if (state === 'missing') {
-    return (
-      <Empty icon="alert" title="Stock-take not found">
-        It may have been deleted from this device. <a href={href()}>Back to all stock-takes</a>
-      </Empty>
-    );
+    return <NotFound />;
   }
   if (state === 'loading' || !store.active || store.active.def.id !== id)
     return <p class="muted pad">Loading stock-take…</p>;
@@ -137,10 +162,11 @@ function SessionShell({ store, id, route }: { store: Store; id: string; route: R
   const conflicts = store.view?.conflicts.length ?? 0;
   return (
     <>
-      <div class="screen" key={sub}>
-        {screen}
-      </div>
       <nav class="tabbar" aria-label="Stock-take sections">
+        <p class="rail-title">
+          <span class="rail-kicker">Stock-take</span>
+          {store.active.def.name}
+        </p>
         {TABS.map((t) => (
           <a
             key={t.key}
@@ -151,13 +177,17 @@ function SessionShell({ store, id, route }: { store: Store; id: string; route: R
             <Icon name={t.icon} />
             <span>{t.label}</span>
             {t.key === 'sync' && conflicts > 0 && (
-              <span class="tab-dot" aria-label={`${conflicts} to review`}>
-                {conflicts}
+              <span class="tab-dot">
+                <span aria-hidden="true">{conflicts}</span>
+                <span class="sr-only">{conflicts} to review</span>
               </span>
             )}
           </a>
         ))}
       </nav>
+      <div class="slot" key={sub}>
+        {screen}
+      </div>
     </>
   );
 }

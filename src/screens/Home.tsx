@@ -4,7 +4,7 @@ import type { Store } from '../app/store';
 import { demoSession } from '../lib/demo';
 import { parseCountFile } from '../lib/countFile';
 import { Icon } from '../ui/Icon';
-import { Button, LinkButton, ProgressBar } from '../ui/parts';
+import { Button, LinkButton, ProgressBar, usePage } from '../ui/parts';
 import { useEffect } from 'preact/hooks';
 
 export function Home({ store }: { store: Store }) {
@@ -41,8 +41,9 @@ export function Home({ store }: { store: Store }) {
   };
 
   const empty = store.sessions.length === 0;
+  usePage(empty ? 'Stockroom' : 'Stock-takes');
   return (
-    <div class="screen narrow">
+    <div class={`screen narrow home${empty ? ' home-empty' : ''}`}>
       <section class="hero">
         <h1>{empty ? 'Count stock without closing the shop.' : 'Stock-takes'}</h1>
         {empty && (
@@ -55,7 +56,7 @@ export function Home({ store }: { store: Store }) {
       </section>
 
       {empty ? (
-        <div class="stack">
+        <div class="stack home-actions">
           <Button
             variant="primary"
             class="btn-block btn-xl"
@@ -86,7 +87,7 @@ export function Home({ store }: { store: Store }) {
                   <a href={href('s', s.id)} class="card-main">
                     <span class="card-title">
                       {s.name}
-                      {s.demo && <span class="badge badge-neutral">Demo</span>}
+                      {s.demo && <span class="demo-tag">Demo</span>}
                     </span>
                     <span class="muted">
                       {s.items.length.toLocaleString('en')} items ·{' '}
@@ -133,7 +134,7 @@ export function Home({ store }: { store: Store }) {
         data-testid="join-file"
       />
       {error && (
-        <p class="banner banner-bad" role="alert">
+        <p class="banner banner-bad home-err" role="alert">
           {error}
         </p>
       )}

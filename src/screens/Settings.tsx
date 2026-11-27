@@ -2,9 +2,10 @@ import { useState } from 'preact/hooks';
 import { cue } from '../app/feedback';
 import { href, navigate } from '../app/router';
 import type { Store } from '../app/store';
-import { Button, Dialog } from '../ui/parts';
+import { Button, Dialog, usePage } from '../ui/parts';
 
 export function SettingsScreen({ store }: { store: Store }) {
+  usePage('Settings');
   const s = store.settings;
   const [confirm, setConfirm] = useState(false);
   return (
@@ -17,6 +18,7 @@ export function SettingsScreen({ store }: { store: Store }) {
           <input
             value={s.counterName}
             maxLength={40}
+            autoComplete="off"
             placeholder={store.counterName}
             onChange={(e) =>
               void store.updateSettings({

@@ -4,7 +4,7 @@ import type { Store } from '../app/store';
 import { demoCsv } from '../lib/demo';
 import { randomId } from '../lib/prng';
 import { importStockCsv } from '../lib/stockImport';
-import { BackLink, Badge, Button, download } from '../ui/parts';
+import { BackLink, Badge, Button, download, usePage } from '../ui/parts';
 
 const FIELD_LABEL = {
   sku: 'SKU',
@@ -16,6 +16,7 @@ const FIELD_LABEL = {
 } as const;
 
 export function NewSession({ store }: { store: Store }) {
+  usePage('New stock-take');
   const [text, setText] = useState('');
   const [fileName, setFileName] = useState('');
   const [name, setName] = useState(

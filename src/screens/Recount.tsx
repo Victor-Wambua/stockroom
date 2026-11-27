@@ -3,7 +3,7 @@ import type { Store } from '../app/store';
 import { recountQueue } from '../core/recount';
 import { Icon } from '../ui/Icon';
 import { Keypad } from '../ui/Keypad';
-import { BackLink, Badge, Button, sessionHref } from '../ui/parts';
+import { BackLink, Badge, Button, sessionHref, usePage } from '../ui/parts';
 import { cue } from '../app/feedback';
 
 /**
@@ -11,6 +11,7 @@ import { cue } from '../app/feedback';
  * The counter writes an independent total; the report then compares it with the first count.
  */
 export function Recount({ store }: { store: Store }) {
+  usePage('Blind recount');
   const { def } = store.active!;
   const view = store.view!;
   const [limit, setLimit] = useState(10);

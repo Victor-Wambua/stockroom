@@ -2,10 +2,11 @@ import { useMemo, useState } from 'preact/hooks';
 import type { Store } from '../app/store';
 import { ean13Svg } from '../lib/barcodeSvg';
 import { isValidGtin } from '../lib/barcode';
-import { BackLink, Button, sessionHref } from '../ui/parts';
+import { BackLink, Button, sessionHref, usePage } from '../ui/parts';
 
 /** Printable EAN-13 labels, so the scanner flow can be tried with a real phone camera or scanner. */
 export function Labels({ store }: { store: Store }) {
+  usePage('Barcode labels');
   const { def } = store.active!;
   const [q, setQ] = useState('');
   const [limit, setLimit] = useState(24);
@@ -37,6 +38,7 @@ export function Labels({ store }: { store: Store }) {
               value={q}
               onInput={(e) => setQ((e.target as HTMLInputElement).value)}
               placeholder="Name or SKU"
+              autoComplete="off"
             />
           </label>
           <Button
