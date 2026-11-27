@@ -4,11 +4,13 @@ import { buildVariance, type VarianceRow } from '../core/variance';
 import { adjustmentCsv, varianceCsv } from '../lib/exportFiles';
 import { formatBps, formatSigned, parseCents } from '../lib/money';
 import { Icon } from '../ui/Icon';
-import { Badge, Button, download, LinkButton, sessionHref } from '../ui/parts';
+import { Badge, Button, download, LinkButton, sessionHref, useMedia, usePage } from '../ui/parts';
 
 type Filter = 'flagged' | 'short' | 'over' | 'uncounted' | 'all';
 
 export function Report({ store }: { store: Store }) {
+  usePage('Variance report');
+  const wide = useMedia('(min-width: 900px)');
   const { def } = store.active!;
   const view = store.view!;
   const { thresholds, uncountedAsZero } = store.settings;
@@ -139,112 +141,117 @@ export function Report({ store }: { store: Store }) {
         </div>
       </section>
 
-      <section class="panel no-print">
-        <h2>Rules</h2>
-        <div class="rules">
-          <label class="field">
-            <span>Flag at % or more</span>
+      <div class="report-top">
+        <section class="panel no-print area-rules">
+          <h2>Rules</h2>
+          <div class="rules">
+            <label class="field">
+              <span>Flag at % or more</span>
+              <input
+                inputMode="decimal"
+                autoComplete="off"
+                defaultValue={String(thresholds.pctBps / 100)}
+                aria-label="Flag when variance is at least this percentage"
+                onChange={(e) => {
+                  const n = Number((e.target as HTMLInputElement).value.replace(',', '.'));
+                  if (Number.isFinite(n) && n >= 0 && n <= 100)
+                    void store.updateSettings({
+                      thresholds: { ...thresholds, pctBps: Math.round(n * 100) },
+                    });
+                }}
+              />
+            </label>
+            <label class="field">
+              <span>or value ({cur}) of</span>
+              <input
+                inputMode="decimal"
+                autoComplete="off"
+                defaultValue={String(thresholds.valueCents / 100)}
+                aria-label="Flag when variance value is at least this amount"
+                onChange={(e) => {
+                  const c = parseCents((e.target as HTMLInputElement).value);
+                  if (c !== null)
+                    void store.updateSettings({ thresholds: { ...thresholds, valueCents: c } });
+                }}
+              />
+            </label>
+          </div>
+          <label class="check">
             <input
-              inputMode="decimal"
-              defaultValue={String(thresholds.pctBps / 100)}
-              aria-label="Flag when variance is at least this percentage"
-              onChange={(e) => {
-                const n = Number((e.target as HTMLInputElement).value.replace(',', '.'));
-                if (Number.isFinite(n) && n >= 0 && n <= 100)
-                  void store.updateSettings({
-                    thresholds: { ...thresholds, pctBps: Math.round(n * 100) },
-                  });
-              }}
+              type="checkbox"
+              checked={uncountedAsZero}
+              onChange={(e) =>
+                void store.updateSettings({
+                  uncountedAsZero: (e.target as HTMLInputElement).checked,
+                })
+              }
             />
+            <span>
+              Treat items nobody counted as zero on hand. Leave off until the count is finished.
+            </span>
           </label>
-          <label class="field">
-            <span>or value ({cur}) of</span>
-            <input
-              inputMode="decimal"
-              defaultValue={String(thresholds.valueCents / 100)}
-              aria-label="Flag when variance value is at least this amount"
-              onChange={(e) => {
-                const c = parseCents((e.target as HTMLInputElement).value);
-                if (c !== null)
-                  void store.updateSettings({ thresholds: { ...thresholds, valueCents: c } });
-              }}
-            />
-          </label>
-        </div>
-        <label class="check">
-          <input
-            type="checkbox"
-            checked={uncountedAsZero}
-            onChange={(e) =>
-              void store.updateSettings({ uncountedAsZero: (e.target as HTMLInputElement).checked })
-            }
-          />
-          <span>
-            Treat items nobody counted as zero on hand. Leave off until the count is finished.
-          </span>
-        </label>
-      </section>
-
-      <section class="actions-row no-print" aria-label="Actions">
-        <LinkButton
-          to={sessionHref(def.id, 'recount')}
-          icon="eye"
-          variant="primary"
-          data-testid="recount-link"
-        >
-          Blind recount top variances
-        </LinkButton>
-        <Button
-          icon="download"
-          onClick={() =>
-            download(
-              `${slug(def.name)}-adjustments.csv`,
-              adjustmentCsv(def, report.rows, uncountedAsZero),
-              'text/csv',
-            )
-          }
-          data-testid="export-adjustments"
-        >
-          Adjustments CSV ({changed.length})
-        </Button>
-        <Button
-          icon="download"
-          onClick={() =>
-            download(`${slug(def.name)}-variance.csv`, varianceCsv(def, report.rows), 'text/csv')
-          }
-        >
-          Full variance CSV
-        </Button>
-        <Button icon="print" onClick={() => window.print()}>
-          Print report
-        </Button>
-      </section>
-
-      {report.byLocation.some((l) => l.shrinkCents > 0) && (
-        <section class="panel no-print">
-          <h2>Shrinkage by location</h2>
-          <ul class="plain">
-            {report.byLocation
-              .filter((l) => l.shrinkCents > 0)
-              .slice(0, 6)
-              .map((l) => (
-                <li key={l.location} class="split">
-                  <span>{l.location}</span>
-                  <strong>{money(-l.shrinkCents)}</strong>
-                </li>
-              ))}
-          </ul>
         </section>
-      )}
+
+        <section class="actions-row no-print area-actions" aria-label="Actions">
+          <LinkButton
+            to={sessionHref(def.id, 'recount')}
+            icon="eye"
+            variant="primary"
+            data-testid="recount-link"
+          >
+            Blind recount top variances
+          </LinkButton>
+          <Button
+            icon="download"
+            onClick={() =>
+              download(
+                `${slug(def.name)}-adjustments.csv`,
+                adjustmentCsv(def, report.rows, uncountedAsZero),
+                'text/csv',
+              )
+            }
+            data-testid="export-adjustments"
+          >
+            Adjustments CSV ({changed.length})
+          </Button>
+          <Button
+            icon="download"
+            onClick={() =>
+              download(`${slug(def.name)}-variance.csv`, varianceCsv(def, report.rows), 'text/csv')
+            }
+          >
+            Full variance CSV
+          </Button>
+          <Button icon="print" onClick={() => window.print()}>
+            Print report
+          </Button>
+        </section>
+
+        {report.byLocation.some((l) => l.shrinkCents > 0) && (
+          <section class="panel no-print area-shrink">
+            <h2>Shrinkage by location</h2>
+            <ul class="plain">
+              {report.byLocation
+                .filter((l) => l.shrinkCents > 0)
+                .slice(0, 6)
+                .map((l) => (
+                  <li key={l.location} class="split">
+                    <span>{l.location}</span>
+                    <strong>{money(-l.shrinkCents)}</strong>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        )}
+      </div>
 
       <div class="no-print">
-        <div class="chips-row" role="tablist" aria-label="Filter items">
+        <div class="chips-row" role="group" aria-label="Filter items">
           {filters.map((f) => (
             <button
               key={f.key}
               type="button"
-              role="tab"
-              aria-selected={filter === f.key}
+              aria-pressed={filter === f.key}
               class={filter === f.key ? 'chip chip-on' : 'chip'}
               onClick={() => {
                 setFilter(f.key);
@@ -258,6 +265,8 @@ export function Report({ store }: { store: Store }) {
         </div>
         {rows.length === 0 ? (
           <p class="muted pad">Nothing in this view.</p>
+        ) : wide ? (
+          <VarianceTable rows={rows.slice(0, limit)} money={money} />
         ) : (
           <ol class="vlist" data-testid="variance-list">
             {rows.slice(0, limit).map((r) => (
@@ -311,6 +320,81 @@ const slug = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '') || 'stock-take';
+
+function statusOf(r: VarianceRow): { word: string; mark: string } {
+  if (!r.counted) return { word: 'Not counted', mark: '' };
+  if (r.varianceQty === 0) return { word: 'Match', mark: '=' };
+  return r.varianceQty < 0 ? { word: 'Short', mark: '▼' } : { word: 'Over', mark: '▲' };
+}
+
+/** Wide screens: a real table. The status column spells the result out, so colour is never the only signal. */
+function VarianceTable({ rows, money }: { rows: VarianceRow[]; money: (c: number) => string }) {
+  return (
+    <div class="table-wrap" role="region" aria-label="Variance table" tabIndex={0}>
+      <table class="vtable" data-testid="variance-list">
+        <caption class="sr-only">Items by variance, largest value at risk first</caption>
+        <thead>
+          <tr>
+            <th scope="col">Item</th>
+            <th scope="col" class="num">
+              Expected
+            </th>
+            <th scope="col" class="num">
+              Counted
+            </th>
+            <th scope="col" class="num">
+              Variance
+            </th>
+            <th scope="col" class="num">
+              %
+            </th>
+            <th scope="col" class="num">
+              Value
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => {
+            const short = r.varianceQty < 0;
+            const st = statusOf(r);
+            const bad = r.counted && short;
+            return (
+              <tr key={r.sku} data-sku={r.sku} class={r.flagged ? 'vrow-flag' : ''}>
+                <th scope="row">
+                  {r.name}
+                  <span class="vsku muted small">
+                    {r.sku} · {r.location}
+                  </span>
+                  {r.flagged && <span class="small flag-why">Flagged: {r.reasons.join(', ')}</span>}
+                  {r.firstCount !== null && (
+                    <span class="small muted vnote">
+                      First count {r.firstCount}, recount {r.countedQty}
+                    </span>
+                  )}
+                </th>
+                <td class="num">{r.expectedQty}</td>
+                <td class="num">{r.counted ? r.countedQty : '–'}</td>
+                <td class={`num${bad ? ' neg' : ''}`}>
+                  {r.counted ? (r.varianceQty > 0 ? '+' : '') + r.varianceQty : '–'}
+                  <span
+                    class={`vstatus${r.counted && r.varianceQty !== 0 ? (short ? ' neg' : ' over') : ''}`}
+                  >
+                    {st.mark && <span aria-hidden="true">{st.mark} </span>}
+                    {st.word}
+                  </span>
+                </td>
+                <td class="num">{r.counted ? formatBps(r.varianceBps) : '–'}</td>
+                <td class={`num${bad ? ' neg' : ''}`}>
+                  {r.counted && r.unitCostCents !== null ? money(r.varianceValueCents) : '–'}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 function VarianceCard({ r, money }: { r: VarianceRow; money: (c: number) => string }) {
   const short = r.varianceQty < 0;

@@ -15,8 +15,10 @@
     display: none !important;
   }
   main.with-nav {
+    display: block;
     padding: 0;
   }
+  .slot,
   .screen {
     max-width: none;
     padding: 0;

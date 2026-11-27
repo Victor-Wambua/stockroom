@@ -9,11 +9,12 @@ import {
 } from '../lib/countFile';
 import { Icon } from '../ui/Icon';
 import { Keypad } from '../ui/Keypad';
-import { Badge, Button, download } from '../ui/parts';
+import { Badge, Button, download, usePage } from '../ui/parts';
 
 type Entry = { name: string; report?: ImportReport; error?: string };
 
 export function Sync({ store }: { store: Store }) {
+  usePage('Share and merge counts');
   const active = store.active!;
   const { def } = active;
   const view = store.view!;
@@ -76,7 +77,7 @@ export function Sync({ store }: { store: Store }) {
   };
 
   return (
-    <div class="screen narrow">
+    <div class="screen narrow sync">
       <h1>Share and merge counts</h1>
       <p class="muted">
         No server. Each phone saves its counts as a small file. Send it to the lead phone (WhatsApp,
@@ -84,146 +85,151 @@ export function Sync({ store }: { store: Store }) {
         does not matter.
       </p>
 
-      <section class="panel">
-        <h2>Send this phone's counts</h2>
-        <p class="muted">
-          {mine.toLocaleString('en')} events from <strong>{store.counterName}</strong> · device{' '}
-          {store.deviceId.slice(0, 6)}. The file includes everything merged here so far.
-        </p>
-        <div class="stack">
-          <Button
-            variant="primary"
-            class="btn-block"
-            icon="share"
-            onClick={() => void share()}
-            data-testid="share"
-          >
-            Share count file
-          </Button>
-          <Button
-            class="btn-block"
-            icon="download"
-            onClick={() => {
-              const f = makeFile();
-              download(f.name, f.text, 'application/json');
-              setNote(`Downloaded ${f.name}`);
-            }}
-            data-testid="export-counts"
-          >
-            Download count file
-          </Button>
-        </div>
-        {note && (
-          <p class="hint" role="status">
-            {note}
-          </p>
-        )}
-      </section>
-
-      <section class="panel">
-        <h2>Merge counts from other phones</h2>
-        <label class="file-drop">
-          <span class="btn btn-primary btn-block">
-            <Icon name="upload" /> Choose count files
-          </span>
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".json,application/json"
-            multiple
-            onChange={(e) => void importFiles((e.target as HTMLInputElement).files)}
-            data-testid="import-counts"
-          />
-        </label>
-        <ul class="plain" aria-live="polite" data-testid="import-log">
-          {entries.map((e, i) => (
-            <li key={i} class={e.error ? 'log-bad' : 'log-ok'}>
-              <strong>{e.name}</strong>:{' '}
-              {e.error ??
-                (e.report!.added === 0
-                  ? `already merged, nothing new (from ${e.report!.from})`
-                  : `merged ${e.report!.added} new events from ${e.report!.from}${e.report!.duplicates ? `, ${e.report!.duplicates} already here` : ''}`)}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section class="panel" aria-label="Contributors">
-        <h2>Counters in this stock-take</h2>
-        {view.contributors.length === 0 ? (
-          <p class="muted">None yet.</p>
-        ) : (
-          <ul class="plain">
-            {view.contributors.map((c) => (
-              <li key={c.dev} class="split">
-                <span>
-                  <strong>{c.by}</strong>{' '}
-                  <span class="muted small">device {c.dev.slice(0, 6)}</span>
-                </span>
-                <span class="muted">{c.events} events</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section class="panel" aria-label="Conflicts to review" data-testid="conflicts">
-        <h2>Review ({view.conflicts.length})</h2>
-        {view.conflicts.length === 0 ? (
-          <p class="muted">
-            No conflicts. Nobody counted the same item in the same place with different results.
-          </p>
-        ) : (
-          <>
+      <div class="sync-cols">
+        <div class="sync-col">
+          <section class="panel">
+            <h2>Send this phone's counts</h2>
             <p class="muted">
-              The merge uses the most recent value until you decide. Your decision is saved as a new
-              event and travels with your file.
+              {mine.toLocaleString('en')} events from <strong>{store.counterName}</strong> · device{' '}
+              {store.deviceId.slice(0, 6)}. The file includes everything merged here so far.
             </p>
-            <ul class="conflicts">
-              {view.conflicts.map((c) => {
-                const item = view.bySku[c.sku];
-                const sets = [
-                  ...new Set(c.candidates.filter((x) => x.op === 'set').map((x) => x.qty)),
-                ];
-                return (
-                  <li key={c.key} class="conflict">
-                    <div class="split">
-                      <strong>{item?.name ?? c.sku}</strong>
-                      <Badge tone="warn">
-                        {c.kind === 'set' ? 'Different totals' : 'Counted twice?'}
-                      </Badge>
-                    </div>
-                    <p class="muted small">
-                      {c.round > 1 ? 'Recount' : c.loc} · currently {c.effective}
-                    </p>
-                    <ul class="plain small">
-                      {summariseCandidates(c).map((x) => (
-                        <li key={x}>{x}</li>
-                      ))}
-                    </ul>
-                    <div class="row-wrap">
-                      {c.kind === 'set' ? (
-                        sets.map((q) => (
-                          <Button key={q} onClick={() => resolve(c, q)}>
-                            Use {q}
-                          </Button>
-                        ))
-                      ) : (
-                        <Button onClick={() => resolve(c, c.effective)}>
-                          Accept {c.effective}
-                        </Button>
-                      )}
-                      <Button variant="ghost" onClick={() => setManual(c)}>
-                        Enter another number
-                      </Button>
-                    </div>
-                  </li>
-                );
-              })}
+            <div class="stack">
+              <Button
+                variant="primary"
+                class="btn-block"
+                icon="share"
+                onClick={() => void share()}
+                data-testid="share"
+              >
+                Share count file
+              </Button>
+              <Button
+                class="btn-block"
+                icon="download"
+                onClick={() => {
+                  const f = makeFile();
+                  download(f.name, f.text, 'application/json');
+                  setNote(`Downloaded ${f.name}`);
+                }}
+                data-testid="export-counts"
+              >
+                Download count file
+              </Button>
+            </div>
+            {note && (
+              <p class="hint" role="status">
+                {note}
+              </p>
+            )}
+          </section>
+
+          <section class="panel">
+            <h2>Merge counts from other phones</h2>
+            <label class="file-drop">
+              <span class="btn btn-primary btn-block">
+                <Icon name="upload" /> Choose count files
+              </span>
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".json,application/json"
+                multiple
+                onChange={(e) => void importFiles((e.target as HTMLInputElement).files)}
+                data-testid="import-counts"
+              />
+            </label>
+            <ul class="plain" aria-live="polite" data-testid="import-log">
+              {entries.map((e, i) => (
+                <li key={i} class={e.error ? 'log-bad' : 'log-ok'}>
+                  <strong>{e.name}</strong>:{' '}
+                  {e.error ??
+                    (e.report!.added === 0
+                      ? `already merged, nothing new (from ${e.report!.from})`
+                      : `merged ${e.report!.added} new events from ${e.report!.from}${e.report!.duplicates ? `, ${e.report!.duplicates} already here` : ''}`)}
+                </li>
+              ))}
             </ul>
-          </>
-        )}
-      </section>
+          </section>
+        </div>
+        <div class="sync-col">
+          <section class="panel" aria-label="Contributors">
+            <h2>Counters in this stock-take</h2>
+            {view.contributors.length === 0 ? (
+              <p class="muted">None yet.</p>
+            ) : (
+              <ul class="plain">
+                {view.contributors.map((c) => (
+                  <li key={c.dev} class="split">
+                    <span>
+                      <strong>{c.by}</strong>{' '}
+                      <span class="muted small">device {c.dev.slice(0, 6)}</span>
+                    </span>
+                    <span class="muted">{c.events} events</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section class="panel" aria-label="Conflicts to review" data-testid="conflicts">
+            <h2>Review ({view.conflicts.length})</h2>
+            {view.conflicts.length === 0 ? (
+              <p class="muted">
+                No conflicts. Nobody counted the same item in the same place with different results.
+              </p>
+            ) : (
+              <>
+                <p class="muted">
+                  The merge uses the most recent value until you decide. Your decision is saved as a
+                  new event and travels with your file.
+                </p>
+                <ul class="conflicts">
+                  {view.conflicts.map((c) => {
+                    const item = view.bySku[c.sku];
+                    const sets = [
+                      ...new Set(c.candidates.filter((x) => x.op === 'set').map((x) => x.qty)),
+                    ];
+                    return (
+                      <li key={c.key} class="conflict">
+                        <div class="split">
+                          <strong>{item?.name ?? c.sku}</strong>
+                          <Badge tone="warn">
+                            {c.kind === 'set' ? 'Different totals' : 'Counted twice?'}
+                          </Badge>
+                        </div>
+                        <p class="muted small">
+                          {c.round > 1 ? 'Recount' : c.loc} · currently {c.effective}
+                        </p>
+                        <ul class="plain small">
+                          {summariseCandidates(c).map((x) => (
+                            <li key={x}>{x}</li>
+                          ))}
+                        </ul>
+                        <div class="row-wrap">
+                          {c.kind === 'set' ? (
+                            sets.map((q) => (
+                              <Button key={q} onClick={() => resolve(c, q)}>
+                                Use {q}
+                              </Button>
+                            ))
+                          ) : (
+                            <Button onClick={() => resolve(c, c.effective)}>
+                              Accept {c.effective}
+                            </Button>
+                          )}
+                          <Button variant="ghost" onClick={() => setManual(c)}>
+                            Enter another number
+                          </Button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
+          </section>
+        </div>
+      </div>
       {manual && (
         <Keypad
           title={view.bySku[manual.sku]?.name ?? manual.sku}
