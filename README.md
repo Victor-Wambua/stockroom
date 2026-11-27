@@ -27,7 +27,7 @@ A stock-take usually means a closed shop and a day of clipboards. Counts are ret
 - **Variance report.** Expected against counted in integer cents, sorted by value at risk, configurable flag thresholds, shrinkage and overage summary, shrinkage by location.
 - **Blind recount** of the top variances: the first count and the expected quantity are hidden from the recounter.
 - **Exports.** Adjustment CSV (generic columns, ready for an ERP, Excel or accounting import) and a printable report.
-- **Shop-floor design.** 360px first, big targets, high contrast, dark mode, beep and vibration toggles, green flash and red shake with a reduced-motion alternative.
+- **Shop-floor design.** 360px first, big targets, high contrast, dark mode, beep and vibration toggles, green flash and red shake with a reduced-motion alternative. From 900px wide the four sections move to a left rail, counting shows the entry panel beside your last actions, and the variance report becomes a real table.
 - **Installable PWA.** Works offline after the first load, also under a sub-path such as `/stockroom/`.
 - **Demo data and labels.** About 300 synthetic hardware-store SKUs with valid EAN-13 codes, and a page of printable EAN-13 labels drawn by the app's own renderer.
 
@@ -38,6 +38,12 @@ A stock-take usually means a closed shop and a day of clipboards. Counts are ret
 | Variance report (light)                            | Variance report (dark)                                               |
 | -------------------------------------------------- | -------------------------------------------------------------------- |
 | ![Variance report](docs/screenshots/04-report.png) | ![Variance report in dark mode](docs/screenshots/06-report-dark.png) |
+
+On a laptop or tablet (900px and wider) the same app uses the width:
+
+![Counting on a wide screen: left rail, entry panel and your last actions side by side](docs/screenshots/08-wide-count.png)
+
+![The variance report as a table on a wide screen](docs/screenshots/09-wide-variance.png)
 
 ## Quick start
 
@@ -91,7 +97,7 @@ Design decisions and trade-offs are in **[docs/CASE-STUDY.md](docs/CASE-STUDY.md
 ```bash
 npm test                      # Vitest unit and property tests (145 tests)
 npx playwright install chromium
-npm run test:e2e              # Playwright end-to-end (7 tests, builds and serves /stockroom/)
+npm run test:e2e              # Playwright end-to-end (15 tests, builds and serves /stockroom/)
 npm run lint && npm run typecheck
 ```
 
@@ -105,14 +111,23 @@ What the 145 unit tests cover (all run offline, in about half a second):
 - **IndexedDB layer** on `fake-indexeddb`: persistence across reopen, idempotent writes, cascading delete.
 - **Files:** count-file validation against malformed and hostile input, CSV export with formula-injection protection.
 
-The 7 end-to-end tests run in Chromium with a Pixel 7 profile:
+The 15 end-to-end tests run in Chromium with a Pixel 7 profile (the wide-screen tests set their own viewport):
 
 - **Full flow:** load demo, count with simulated wedge-scanner typing, export, a second browser context joins from the file and counts, the lead imports (twice), resolves a conflict, and the report is compared with an independent calculation. The adjustment CSV is parsed.
 - **Accessibility:** axe-core on every screen and dialog, light and dark: 0 violations (2 tests).
+- **Layout and navigation** (8 tests): a page title per view, focus on the view heading after navigating, the skip link, a dialog returning focus to its opener, the first-use explanation on the Count screen, no horizontal scroll at 320px, the left rail and variance table at 900px and 1440px, and axe on the wide layout in light and dark.
 - **Offline:** the SW scope, manifest and icons under `/stockroom/`, then `context.setOffline(true)`, reload and use the app.
 - **Reduced motion** (2 tests) and a **BarcodeDetector** test that decodes 12 of the app's rendered labels with the browser's own decoder (skipped where the browser lacks it; it ran in the local Chromium).
 
-Set `E2E_BASE_URL=https://victor-wambua.github.io/stockroom/` to run the same suite against the deployed site. I ran it that way after deploying: 7 passed, including the offline reload on the live URL.
+Set `E2E_BASE_URL=https://victor-wambua.github.io/stockroom/` to run the same suite against the deployed site. I ran it that way after the latest deploy: 15 passed, including the offline reload on the live URL.
+
+## Design notes
+
+- **Wide screens.** Below 900px nothing changes: one column with a bottom tab bar. From 900px the tab bar becomes a left rail, content is left-aligned up to 1080px, and boxes become hairline-ruled sections. The variance report switches from cards to a table with column headers; over, short and match are spelled out in text next to the colour.
+- **Navigation.** Each view sets its own page title. After navigating, focus moves to the view's heading, except on Count, where the scan field keeps focus so a scanner works at once. The skip link no longer changes the route (the app routes on the URL hash).
+- **Plain status text.** The "Demo" tag, the not-counted count and over/short labels are plain text, not pills. Filter chips on the report are underlined toggle buttons.
+- **Count screen.** Before anything is counted it shows how to count, with a real item from the loaded stock list. Unmatched text or unknown barcodes say what to do next.
+- Not verified here: a physical phone, a real on-screen keyboard, or screen readers. The checks were axe-core, keyboard tab order and Chromium at 320 to 1440px.
 
 ## Project layout
 
