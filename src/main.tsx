@@ -1,6 +1,7 @@
 import { render } from 'preact';
 import { App } from './app/App';
 import { Store } from './app/store';
+import { showUpdateBanner, watchForUpdate } from './lib/swUpdate';
 import './styles/tokens.css';
 import './styles/app.css';
 import './styles/print.css';
@@ -20,9 +21,14 @@ async function boot() {
   }
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
     const base = import.meta.env.BASE_URL;
-    navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch(() => {
-      /* offline support is an enhancement; the app still works without it */
-    });
+    navigator.serviceWorker
+      .register(`${base}sw.js`, { scope: base })
+      .then((registration) =>
+        watchForUpdate(navigator.serviceWorker, registration, () => showUpdateBanner(document)),
+      )
+      .catch(() => {
+        /* offline support is an enhancement; the app still works without it */
+      });
   }
 }
 
